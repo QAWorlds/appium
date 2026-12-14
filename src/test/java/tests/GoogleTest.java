@@ -16,14 +16,11 @@ public class GoogleTest extends BaseTest {
 
         google.openGoogle();
 
-    //    google.search("Appium automation");
+      //  String title = google.getPageTitle();
 
-       // String title = google.getPageTitle();
+      //  System.out.println("Google Page Title: " + title);
 
-      //  System.out.println("Page title: " + title);
-
-       // Assert.assertTrue(title.contains("Google"),"Google page title is incorrect");
         
-        // https://automationteststore.com/index.php?rt=account/create
+        
     }
 }

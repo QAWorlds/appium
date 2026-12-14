@@ -19,7 +19,7 @@ public class FlipkartTest extends BaseTest {
         // Launch application
         flipkart.launchFlipkart();
 
-        System.out.println("Flipkart launched");
+       // System.out.println("Flipkart launched");
 
         // Wait for application screen
         try {

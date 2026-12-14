@@ -13,7 +13,7 @@ public class FlipkartPage {
 
     // Launch Flipkart
     public void launchFlipkart() {
-        driver.activateApp("com.flipkart.android");
+        driver.activateApp("com.opera.browser");
     }
 
     // Get current screen XML

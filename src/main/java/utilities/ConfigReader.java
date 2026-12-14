@@ -15,11 +15,13 @@ public class ConfigReader {
 
             if (input == null) {
                 throw new RuntimeException(
-                    "config.properties not found"
+                    "config.properties not found. Check src/main/resources"
                 );
             }
 
             prop.load(input);
+
+            System.out.println("Config loaded successfully!");
 
         } catch (Exception e) {
             throw new RuntimeException(
@@ -29,6 +31,14 @@ public class ConfigReader {
     }
 
     public static String get(String key) {
-        return prop.getProperty(key);
+        String value = prop.getProperty(key);
+
+        if (value == null || value.trim().isEmpty()) {
+            throw new RuntimeException(
+                "Missing or empty config property: " + key
+            );
+        }
+
+        return value.trim();
     }
 }

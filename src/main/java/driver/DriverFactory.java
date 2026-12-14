@@ -11,85 +11,55 @@ import utilities.ConfigReader;
 
 public class DriverFactory {
 
-    private static final ThreadLocal<AndroidDriver> driver =
-            new ThreadLocal<>();
+    private static AndroidDriver driver;
 
     public static void initializeDriver() throws Exception {
 
-        String udid = ConfigReader.get("udid");
-        String mode = ConfigReader.get("executionMode");
-
-        // Automatically launch Chrome through ADB before Appium connects
-        if ("chrome".equalsIgnoreCase(mode)) {
-
-            String adbPath =
-                "C:\\Users\\Aravind\\Downloads\\sdk\\platform-tools\\adb.exe";
-
-            Process process = new ProcessBuilder(
-                adbPath,
-                "-s", udid,
-                "shell", "am", "start",
-                "-a", "android.intent.action.VIEW",
-                "-d", "https://www.google.com",
-                "com.android.chrome"
-            ).inheritIO().start();
-
-            int exitCode = process.waitFor();
-
-            if (exitCode != 0) {
-                throw new RuntimeException("Unable to launch Chrome using ADB");
-            }
-
-            Thread.sleep(3000);
-        }
-
         UiAutomator2Options options = new UiAutomator2Options();
 
-        options.setPlatformName(ConfigReader.get("platform"));
+        options.setPlatformName("Android");
         options.setAutomationName("UiAutomator2");
         options.setDeviceName(ConfigReader.get("deviceName"));
-        options.setUdid(udid);
+        options.setUdid(ConfigReader.get("udid"));
+
+        options.setCapability("browserName", "Chrome");
 
         options.setCapability("appium:noReset", true);
         options.setCapability("appium:fullReset", false);
-        options.setCapability("appium:dontStopAppOnReset", true);
 
-        if ("chrome".equalsIgnoreCase(mode)) {
+        // Chrome options
+        Map<String, Object> chromeOptions = new HashMap<>();
 
-            options.setCapability("browserName", "Chrome");
+        chromeOptions.put("androidPackage", "com.android.chrome");
+        chromeOptions.put("androidDeviceSerial", ConfigReader.get("udid"));
 
-            Map<String, Object> chromeOptions = new HashMap<>();
-            chromeOptions.put("androidUseRunningApp", true);
+        // Important: prevent ChromeDriver from clearing Chrome data
+        chromeOptions.put("androidKeepAppDataDir", true);
 
-            options.setCapability("goog:chromeOptions", chromeOptions);
+        options.setCapability("goog:chromeOptions", chromeOptions);
 
-        } else if ("native".equalsIgnoreCase(mode)) {
+        // ChromeDriver logs
+        options.setCapability("appium:showChromedriverLog", true);
 
-            options.setAppPackage(ConfigReader.get("appPackage"));
-            options.setAppActivity(ConfigReader.get("appActivity"));
+        System.out.println("Starting Chrome through Appium...");
 
-        } else {
-            throw new IllegalArgumentException(
-                "Invalid executionMode: " + mode
-            );
-        }
-
-        AndroidDriver androidDriver = new AndroidDriver(
+        driver = new AndroidDriver(
             new URL(ConfigReader.get("appiumServer")),
             options
         );
 
-        driver.set(androidDriver);
+        System.out.println("Chrome launched successfully!");
     }
 
     public static AndroidDriver getDriver() {
-        return driver.get();
+        return driver;
     }
 
     public static void quitDriver() {
-        if (driver.get() != null) {
-            driver.get().quit();
-            driver.remove();
+
+        if (driver != null) {
+            driver.quit();
+            driver = null;
         }
     }
 }

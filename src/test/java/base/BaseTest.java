@@ -20,24 +20,27 @@ public class BaseTest {
     @AfterMethod
     public void teardown(ITestResult result) {
 
-        if (result.getStatus() == ITestResult.FAILURE) {
+        if (result.getStatus() == ITestResult.FAILURE
+                && DriverFactory.getDriver() != null) {
 
             try {
                 byte[] screenshot = DriverFactory.getDriver()
                         .getScreenshotAs(
-                            org.openqa.selenium.OutputType.BYTES
+                                org.openqa.selenium.OutputType.BYTES
                         );
 
                 Allure.addAttachment(
-                    "Failure Screenshot",
-                    "image/png",
-                    new ByteArrayInputStream(screenshot),
-                    ".png"
+                        "Failure Screenshot",
+                        "image/png",
+                        new ByteArrayInputStream(screenshot),
+                        ".png"
                 );
+
+                System.out.println("Failure screenshot attached to Allure!");
 
             } catch (Exception e) {
                 System.out.println(
-                    "Unable to capture screenshot: " + e.getMessage()
+                        "Unable to capture screenshot: " + e.getMessage()
                 );
             }
         }

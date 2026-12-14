@@ -13,8 +13,8 @@ public class GooglePage extends BasePage {
     public void openGoogle() throws InterruptedException {
     	
     	Thread.sleep(5000);
-        driver.get("https://automationteststore.com/");
-   driver.findElement(By.xpath("//button[@data-toggle='collapse']")).click();
+        driver.get("https://www.amazone.com/");
+  // driver.findElement(By.xpath("//button[@data-toggle='collapse']")).click();
    Thread.sleep(5000);
 //driver.findElement(By.linkText("Practice Site")).click();
   driver.close(); 
